@@ -156,3 +156,55 @@ def test_overrides_for_always_ok_checks(tmp_path):
     )
     host = Host(root=str(tmp_path))
     assert ban_04(host).status == "FAIL"
+
+
+def _mini_report(results):
+    return Report(
+        tool="t",
+        version="1",
+        hostname="h",
+        generated_at="now",
+        root="/",
+        score=0,
+        counts={},
+        weights={},
+        results=results,
+    )
+
+
+def test_skip_transitions_are_not_applicable():
+    """Переход в SKIP или из SKIP — отдельная категория, не регресс."""
+    cases = [
+        ("FAIL", "SKIP"),
+        ("WARN", "SKIP"),
+        ("PASS", "SKIP"),
+        ("SKIP", "FAIL"),
+        ("SKIP", "WARN"),
+        ("SKIP", "PASS"),
+    ]
+    for old_status, new_status in cases:
+        old = _mini_report([_res("DOCK-03", old_status)])
+        new = _mini_report([_res("DOCK-03", new_status)])
+        items = diff_reports(old, new)
+        assert len(items) == 1
+        assert items[0].change == "not_applicable", (old_status, new_status, items[0].change)
+        text = render_diff_text(old, new, items)
+        assert "не применимо" in text
+        assert "ухудшились 0" in text
+
+    # Одинаковый SKIP остаётся «без изменений».
+    same = diff_reports(_mini_report([_res("X", "SKIP")]), _mini_report([_res("X", "SKIP")]))
+    assert same[0].change == "unchanged"
+
+    # Обычный регресс и улучшение без SKIP по-прежнему работают.
+    reg = diff_reports(_mini_report([_res("Y", "PASS")]), _mini_report([_res("Y", "FAIL")]))
+    assert reg[0].change == "regressed"
+    imp = diff_reports(_mini_report([_res("Y", "FAIL")]), _mini_report([_res("Y", "PASS")]))
+    assert imp[0].change == "improved"
+
+
+def test_fixture_diff_does_not_treat_skip_as_regression(hardened_report, vulnerable_report):
+    items = diff_reports(vulnerable_report, hardened_report)
+    skipped = [i for i in items if i.change == "not_applicable"]
+    assert any(i.id == "DOCK-03" for i in skipped)
+    assert all(i.change != "regressed" or "SKIP" not in {i.old_status, i.new_status} for i in items)

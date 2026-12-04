@@ -17,7 +17,7 @@ class DiffItem:
     new_status: str | None
     old_found: str
     new_found: str
-    change: str  # improved, regressed, unchanged, added, removed
+    change: str  # improved, regressed, unchanged, added, removed, not_applicable
 
 
 def load_report(path: str) -> Report:
@@ -42,6 +42,10 @@ def diff_reports(old: Report, new: Report) -> list[DiffItem]:
             change = "added"
         elif a.status == b.status:
             change = "unchanged"
+        elif a.status == "SKIP" or b.status == "SKIP":
+            # Переход в SKIP или из SKIP — это не регресс и не улучшение:
+            # проверка стала (или перестала быть) применимой.
+            change = "not_applicable"
         elif _rank(b.status) > _rank(a.status):
             change = "improved"
         else:
@@ -62,7 +66,7 @@ def diff_reports(old: Report, new: Report) -> list[DiffItem]:
 
 
 def render_diff_text(old: Report, new: Report, items: list[DiffItem]) -> str:
-    counts = {k: 0 for k in ("improved", "regressed", "unchanged", "added", "removed")}
+    counts = {k: 0 for k in ("improved", "regressed", "unchanged", "added", "removed", "not_applicable")}
     for i in items:
         counts[i.change] += 1
     lines = [
@@ -71,16 +75,26 @@ def render_diff_text(old: Report, new: Report, items: list[DiffItem]) -> str:
         f"оценка: {old.score} → {new.score}  (Δ {new.score - old.score:+d})",
         (
             f"улучшились {counts['improved']}, ухудшились {counts['regressed']}, "
-            f"без изменений {counts['unchanged']}, новые {counts['added']}, исчезли {counts['removed']}"
+            f"без изменений {counts['unchanged']}, новые {counts['added']}, исчезли {counts['removed']}, "
+            f"не применимо {counts['not_applicable']}"
         ),
         "",
     ]
-    order = {"regressed": 0, "improved": 1, "added": 2, "removed": 3, "unchanged": 4}
+    labels = {
+        "regressed": "регресс",
+        "improved": "улучшилось",
+        "added": "новое",
+        "removed": "исчезло",
+        "not_applicable": "не применимо",
+        "unchanged": "без изменений",
+    }
+    order = {"regressed": 0, "improved": 1, "added": 2, "removed": 3, "not_applicable": 4, "unchanged": 5}
     for item in sorted(items, key=lambda x: (order[x.change], x.id)):
         if item.change == "unchanged":
             continue
+        label = labels.get(item.change, item.change)
         lines.append(
-            f"  {item.change:<10} {item.id:<8} {item.old_status or '—'} → {item.new_status or '—'}  {item.title}"
+            f"  {label:<13} {item.id:<8} {item.old_status or '—'} → {item.new_status or '—'}  {item.title}"
         )
         if item.old_found != item.new_found:
             if item.old_found:
@@ -105,7 +119,7 @@ def render_diff_html(old: Report, new: Report, items: list[DiffItem], path: str 
             "PASS": sum(1 for i in items if i.change == "improved"),
             "FAIL": sum(1 for i in items if i.change == "regressed"),
             "WARN": sum(1 for i in items if i.change in {"added", "removed"}),
-            "SKIP": sum(1 for i in items if i.change == "unchanged"),
+            "SKIP": sum(1 for i in items if i.change in {"unchanged", "not_applicable"}),
             "total": len(items),
         },
         weights={"earned": old.score, "total": new.score},
@@ -113,22 +127,29 @@ def render_diff_html(old: Report, new: Report, items: list[DiffItem], path: str 
             CheckResult(
                 id=i.id,
                 title=i.title,
-                category=i.change,
+                category="не применимо" if i.change == "not_applicable" else i.change,
                 cis="",
                 cis_title=f"{i.old_status or '—'} → {i.new_status or '—'}",
                 severity="high" if i.change == "regressed" else "medium" if i.change == "improved" else "low",
-                status={"improved": "PASS", "regressed": "FAIL", "unchanged": "SKIP", "added": "WARN", "removed": "WARN"}[i.change],
+                status={
+                    "improved": "PASS",
+                    "regressed": "FAIL",
+                    "unchanged": "SKIP",
+                    "added": "WARN",
+                    "removed": "WARN",
+                    "not_applicable": "SKIP",
+                }[i.change],
                 found=f"было: {i.old_found or '—'} | стало: {i.new_found or '—'}",
                 remediation="",
                 mitre=[],
                 mitre_names=[],
-                rationale=f"изменение: {i.change}",
+                rationale="изменение: не применимо (переход в SKIP или из SKIP)" if i.change == "not_applicable" else f"изменение: {i.change}",
             )
             for i in items
         ],
         notes=[
             f"Сравнение JSON-отчётов. Оценка {old.score}/100 → {new.score}/100 (Δ {new.score - old.score:+d}).",
-            "В этой таблице PASS означает улучшение, FAIL — регресс, WARN — добавлена/удалена проверка, SKIP — без изменений.",
+            "В этой таблице PASS означает улучшение, FAIL — регресс, WARN — добавлена или удалена проверка, SKIP — без изменений либо «не применимо» (переход в SKIP или из SKIP).",
         ],
         privileged=new.privileged,
     )
