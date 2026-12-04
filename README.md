@@ -18,6 +18,14 @@ MITRE ATT&CK technique, then prints a coloured summary and can write offline HTM
 JSON, a manual fix-script and a report diff. Exit codes are CI-friendly. Nothing
 is changed on the host.
 
+## Как выглядит отчёт
+
+![hardened, оценка 100/100](docs/proof/hardened.png)
+
+![vulnerable, оценка 8/100](docs/proof/vulnerable.png)
+
+![живой прогон, оценка 48/100](docs/proof/live-box.png)
+
 ## Зачем это нужно
 
 Это портфолио-проект под SOC / AppSec / DevSecOps: показать, как системный
@@ -346,12 +354,6 @@ ASLR и десятки других замечаний. Готовые отчё�
 - [diff.html](docs/proof/diff.html) — сравнение, оценка 8 → 100
 - черновики исправлений: `docs/proof/*-fix.sh`
 
-Скриншоты отчётов:
-
-![hardened, оценка 100/100](docs/proof/hardened.png)
-
-![vulnerable, оценка 8/100](docs/proof/vulnerable.png)
-
 ## Живой прогон
 
 4 декабря 2026, 23:12 (МСК), сканер прогнали вживую на учебной Linux-машине:
@@ -365,8 +367,6 @@ OpenSSH на этой машине не установлен, поэтому в�
 Имена хоста, пользователей и внутренних служб в отчёте обезличены.
 
 - [live-box.html](docs/proof/live-box.html), [live-box.json](docs/proof/live-box.json)
-
-![живой прогон, оценка 48/100](docs/proof/live-box.png)
 
 HTML-отчёт полностью офлайн: поиск, фильтры по статусу, серьёзности и категории.
 
