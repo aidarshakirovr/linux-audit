@@ -1,0 +1,4 @@
+#!/usr/bin/env python3
+from linux_audit.cli import main
+import sys
+raise SystemExit(main())

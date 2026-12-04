@@ -1,0 +1,17 @@
+# Учебный образ с заведомо слабыми настройками. Только для локального демо.
+FROM ubuntu:22.04
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        openssh-server sudo python3 \
+    && rm -rf /var/lib/apt/lists/* \
+    && printf '%s\n' \
+        'PermitRootLogin yes' \
+        'PasswordAuthentication yes' \
+        'PermitEmptyPasswords yes' \
+        'MaxAuthTries 10' \
+        'X11Forwarding yes' \
+        > /etc/ssh/sshd_config.d/99-weak.conf \
+    && echo 'Ubuntu \\n \\l' > /etc/issue
+WORKDIR /opt/linux-audit
+COPY . /opt/linux-audit
+CMD ["python3", "-m", "linux_audit", "scan", "--fail-on", "never"]

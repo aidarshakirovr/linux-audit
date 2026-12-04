@@ -1,0 +1,4 @@
+ext4 1 1 - Live 0x0
+cramfs 1 0 - Live 0x0
+usb_storage 1 0 - Live 0x0
+sctp 1 0 - Live 0x0

@@ -1,0 +1,17 @@
+{
+  "sshd -T": "port 22\npermitrootlogin yes\npasswordauthentication yes\npermitemptypasswords yes\nmaxauthtries 10\nx11forwarding yes\nallowtcpforwarding yes\ndisableforwarding no\nlogingracetime 120\nclientaliveinterval 0\nclientalivecountmax 0\nusepam no\npermituserenvironment yes\nhostbasedauthentication yes\nignorerhosts no\ngssapiauthentication yes\nloglevel DEBUG\nmaxsessions 50\nmaxstartups 100:50:200\nciphers 3des-cbc,aes128-cbc,aes256-cbc,aes256-ctr\nmacs hmac-md5,hmac-sha1,hmac-sha1-96,hmac-sha2-256\nkexalgorithms diffie-hellman-group1-sha1,diffie-hellman-group14-sha1,curve25519-sha256\n",
+  "ss -tulpn": "Netid State  Recv-Q Send-Q Local Address:Port Peer Address:Port Process\ntcp   LISTEN 0      128          0.0.0.0:22         0.0.0.0:*    users:((\"sshd\",pid=1,fd=3))\ntcp   LISTEN 0      128          0.0.0.0:21         0.0.0.0:*    users:((\"vsftpd\",pid=9,fd=3))\ntcp   LISTEN 0      128          0.0.0.0:23         0.0.0.0:*    users:((\"telnetd\",pid=10,fd=3))\ntcp   LISTEN 0      128          0.0.0.0:2375       0.0.0.0:*    users:((\"dockerd\",pid=11,fd=3))\n",
+  "ufw status": "Status: inactive\n",
+  "ufw status verbose": "Status: inactive\n",
+  "nft list ruleset": "",
+  "iptables -L": "Chain INPUT (policy ACCEPT)\n",
+  "iptables -L INPUT": "Chain INPUT (policy ACCEPT)\n",
+  "apparmor_status": "apparmor module is loaded.\n0 profiles are loaded.\n0 profiles are in enforce mode.\n",
+  "/usr/lib/update-notifier/apt-check": {
+    "code": 0,
+    "stdout": "",
+    "stderr": "42;12"
+  },
+  "apt-get -s upgrade": "Inst openssl [1] (1.1.1-security Ubuntu:22.04/jammy-security)\nInst curl [1] (1.0 Ubuntu:22.04)\n",
+  "timedatectl": "System clock synchronized: no\nNTP service: inactive\n"
+}

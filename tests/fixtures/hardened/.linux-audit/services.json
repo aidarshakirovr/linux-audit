@@ -1,0 +1,16 @@
+{
+  "auditd": "active",
+  "auditd.enabled": "enabled",
+  "cron": "active",
+  "cron.enabled": "enabled",
+  "chrony": "active",
+  "chrony.enabled": "enabled",
+  "systemd-journald": "active",
+  "systemd-journald.enabled": "enabled",
+  "rsyslog": "active",
+  "apparmor": "active",
+  "apparmor.enabled": "enabled",
+  "ufw": "active",
+  "ufw.enabled": "enabled",
+  "apport": "inactive"
+}

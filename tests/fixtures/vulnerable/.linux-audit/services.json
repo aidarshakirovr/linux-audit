@@ -1,0 +1,13 @@
+{
+  "auditd": "inactive",
+  "auditd.enabled": "disabled",
+  "cron": "inactive",
+  "chrony": "inactive",
+  "systemd-timesyncd": "inactive",
+  "ntp": "inactive",
+  "systemd-journald": "inactive",
+  "rsyslog": "inactive",
+  "apparmor": "inactive",
+  "ufw": "inactive",
+  "apport": "active"
+}

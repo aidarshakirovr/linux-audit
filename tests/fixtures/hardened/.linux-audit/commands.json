@@ -1,0 +1,15 @@
+{
+  "sshd -T": "port 22\naddressfamily any\nlistenaddress 0.0.0.0:22\npermitrootlogin no\npasswordauthentication no\npermitemptypasswords no\nmaxauthtries 3\nx11forwarding no\nallowtcpforwarding no\ndisableforwarding yes\nlogingracetime 30\nclientaliveinterval 300\nclientalivecountmax 2\nusepam yes\npermituserenvironment no\nhostbasedauthentication no\nignorerhosts yes\ngssapiauthentication no\nloglevel VERBOSE\nbanner /etc/issue.net\nmaxsessions 4\nmaxstartups 10:30:60\nallowusers ubuntu\nciphers aes256-gcm@openssh.com,aes128-gcm@openssh.com,aes256-ctr,aes192-ctr,aes128-ctr\nmacs hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com,hmac-sha2-512,hmac-sha2-256\nkexalgorithms curve25519-sha256,curve25519-sha256@libssh.org,ecdh-sha2-nistp256,diffie-hellman-group16-sha512,diffie-hellman-group18-sha512,diffie-hellman-group14-sha256\n",
+  "ss -tulpn": "Netid State  Recv-Q Send-Q Local Address:Port Peer Address:Port Process\ntcp   LISTEN 0      128          0.0.0.0:22         0.0.0.0:*    users:((\"sshd\",pid=1,fd=3))\n",
+  "ufw status": "Status: active\n",
+  "ufw status verbose": "Status: active\nDefault: deny (incoming), allow (outgoing), disabled (routed)\n",
+  "apparmor_status": "apparmor module is loaded.\n25 profiles are loaded.\n25 profiles are in enforce mode.\n0 profiles are in complain mode.\n0 processes are unconfined\n",
+  "aa-status": "apparmor module is loaded.\n25 profiles are loaded.\n25 profiles are in enforce mode.\n0 profiles are in complain mode.\n0 processes are unconfined\n",
+  "/usr/lib/update-notifier/apt-check": {
+    "code": 0,
+    "stdout": "",
+    "stderr": "0;0"
+  },
+  "apt-get -s upgrade": "Reading package lists...\n0 upgraded, 0 newly installed\n",
+  "timedatectl": "System clock synchronized: yes\nNTP service: active\n"
+}

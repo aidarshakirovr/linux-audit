@@ -1,0 +1,29 @@
+# Минимальный учебный образ «как надо». Не предназначен для продакшена.
+# Сеть по умолчанию, без пользовательских 172.x.
+FROM ubuntu:22.04
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        openssh-server sudo libpam-pwquality auditd chrony ufw apparmor \
+        unattended-upgrades cron ca-certificates python3 \
+    && rm -rf /var/lib/apt/lists/* \
+    && ufw default deny incoming && ufw default allow outgoing \
+    && mkdir -p /etc/ssh /etc/security \
+    && printf '%s\n' \
+        'PermitRootLogin no' \
+        'PasswordAuthentication no' \
+        'PermitEmptyPasswords no' \
+        'MaxAuthTries 3' \
+        'X11Forwarding no' \
+        'AllowTcpForwarding no' \
+        'DisableForwarding yes' \
+        'UsePAM yes' \
+        'LoginGraceTime 30' \
+        'ClientAliveInterval 300' \
+        'ClientAliveCountMax 2' \
+        'Banner /etc/issue.net' \
+        'AllowUsers ubuntu' \
+        > /etc/ssh/sshd_config.d/99-hardening.conf \
+    && echo 'Authorized use only.' > /etc/issue && cp /etc/issue /etc/issue.net /etc/motd
+WORKDIR /opt/linux-audit
+COPY . /opt/linux-audit
+CMD ["python3", "-m", "linux_audit", "scan", "--fail-on", "never"]

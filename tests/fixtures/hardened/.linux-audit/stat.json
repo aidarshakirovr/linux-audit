@@ -1,0 +1,128 @@
+{
+  "/etc/passwd": {
+    "owner": "root",
+    "group": "root",
+    "uid": 0,
+    "gid": 0
+  },
+  "/etc/passwd-": {
+    "owner": "root",
+    "group": "root",
+    "uid": 0,
+    "gid": 0
+  },
+  "/etc/shadow": {
+    "owner": "root",
+    "group": "shadow",
+    "uid": 0,
+    "gid": 42
+  },
+  "/etc/gshadow": {
+    "owner": "root",
+    "group": "shadow",
+    "uid": 0,
+    "gid": 42
+  },
+  "/etc/group": {
+    "owner": "root",
+    "group": "root",
+    "uid": 0,
+    "gid": 0
+  },
+  "/etc/shells": {
+    "owner": "root",
+    "group": "root",
+    "uid": 0,
+    "gid": 0
+  },
+  "/etc/ssh/sshd_config": {
+    "owner": "root",
+    "group": "root",
+    "uid": 0,
+    "gid": 0
+  },
+  "/etc/ssh/ssh_host_ed25519_key": {
+    "owner": "root",
+    "group": "root",
+    "uid": 0,
+    "gid": 0
+  },
+  "/etc/crontab": {
+    "owner": "root",
+    "group": "root",
+    "uid": 0,
+    "gid": 0
+  },
+  "/etc/cron.hourly": {
+    "owner": "root",
+    "group": "root",
+    "uid": 0,
+    "gid": 0
+  },
+  "/etc/cron.daily": {
+    "owner": "root",
+    "group": "root",
+    "uid": 0,
+    "gid": 0
+  },
+  "/etc/cron.weekly": {
+    "owner": "root",
+    "group": "root",
+    "uid": 0,
+    "gid": 0
+  },
+  "/etc/cron.monthly": {
+    "owner": "root",
+    "group": "root",
+    "uid": 0,
+    "gid": 0
+  },
+  "/etc/cron.d": {
+    "owner": "root",
+    "group": "root",
+    "uid": 0,
+    "gid": 0
+  },
+  "/etc/issue": {
+    "owner": "root",
+    "group": "root",
+    "uid": 0,
+    "gid": 0
+  },
+  "/etc/issue.net": {
+    "owner": "root",
+    "group": "root",
+    "uid": 0,
+    "gid": 0
+  },
+  "/etc/motd": {
+    "owner": "root",
+    "group": "root",
+    "uid": 0,
+    "gid": 0
+  },
+  "/etc/cron.allow": {
+    "owner": "root",
+    "group": "root",
+    "uid": 0,
+    "gid": 0
+  },
+  "/etc/at.allow": {
+    "owner": "root",
+    "group": "root",
+    "uid": 0,
+    "gid": 0
+  },
+  "/var/run/docker.sock": {
+    "owner": "root",
+    "group": "docker",
+    "uid": 0,
+    "gid": 998
+  },
+  "/var/log": {
+    "owner": "root",
+    "group": "syslog",
+    "uid": 0,
+    "gid": 0
+  }
+}

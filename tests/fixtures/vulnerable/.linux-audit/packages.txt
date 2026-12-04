@@ -1,0 +1,13 @@
+apport
+docker.io
+ftp
+nis
+openssh-server
+prelink
+rsh-client
+sudo
+talk
+telnet
+tftpd-hpa
+vsftpd
+xinetd

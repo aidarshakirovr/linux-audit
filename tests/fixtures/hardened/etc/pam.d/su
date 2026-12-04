@@ -1,0 +1,2 @@
+auth required pam_wheel.so use_uid
+auth sufficient pam_rootok.so
