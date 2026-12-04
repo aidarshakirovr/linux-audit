@@ -12,6 +12,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from linux_audit.safeio import read_nofollow
+
 
 class PathEscapeError(ValueError):
     pass
@@ -95,24 +97,28 @@ class Host:
     def _load_overlay(self) -> None:
         base = self.abspath("/.linux-audit")
         cmd_file = os.path.join(base, "commands.json")
-        if os.path.isfile(cmd_file):
-            data = json.loads(Path(cmd_file).read_text(encoding="utf-8"))
+        raw = self._read_abs_nofollow(cmd_file)
+        if raw:
+            data = json.loads(raw)
             for key, value in data.items():
                 self._command_map.setdefault(self._norm_cmd(key), value)
         pkg_file = os.path.join(base, "packages.txt")
-        if os.path.isfile(pkg_file):
-            for line in Path(pkg_file).read_text(encoding="utf-8").splitlines():
+        raw = self._read_abs_nofollow(pkg_file)
+        if raw:
+            for line in raw.splitlines():
                 name = line.strip()
                 if name and not name.startswith("#"):
                     self._packages.add(name)
         svc_file = os.path.join(base, "services.json")
-        if os.path.isfile(svc_file):
-            data = json.loads(Path(svc_file).read_text(encoding="utf-8"))
+        raw = self._read_abs_nofollow(svc_file)
+        if raw:
+            data = json.loads(raw)
             for key, value in data.items():
                 self._services.setdefault(key, value)
         stat_file = os.path.join(base, "stat.json")
-        if os.path.isfile(stat_file):
-            data = json.loads(Path(stat_file).read_text(encoding="utf-8"))
+        raw = self._read_abs_nofollow(stat_file)
+        if raw:
+            data = json.loads(raw)
             if isinstance(data, dict):
                 self._stat_overlay.update(data)
 
@@ -153,6 +159,21 @@ class Host:
         if root == os.sep:
             return os.path.isabs(real)
         return real == root or real.startswith(root + os.sep)
+
+    def _read_abs_nofollow(self, path: str, max_bytes: int = 1_000_000) -> str | None:
+        """Читает абсолютный путь внутри корня через O_RDONLY|O_NOFOLLOW и fstat."""
+        if not os.path.lexists(path):
+            return None
+        if not self._is_inside_root(path):
+            return None
+        real = os.path.realpath(path)
+        if not self._is_inside_root(real):
+            return None
+        try:
+            data = read_nofollow(real, max_bytes=max_bytes)
+        except (FileNotFoundError, PermissionError, IsADirectoryError, OSError):
+            return None
+        return data.decode("utf-8", errors="replace")
 
     def exists(self, unix_path: str) -> bool:
         try:
@@ -210,14 +231,7 @@ class Host:
     def read_text(self, unix_path: str, max_bytes: int = 1_000_000) -> str | None:
         try:
             path = self.abspath(unix_path)
-            if not self._is_inside_root(path):
-                return None
-            real = os.path.realpath(path)
-            if not self._is_inside_root(real):
-                return None
-            with open(real, "rb") as fh:
-                data = fh.read(max_bytes)
-            return data.decode("utf-8", errors="replace")
+            return self._read_abs_nofollow(path, max_bytes=max_bytes)
         except (FileNotFoundError, PermissionError, IsADirectoryError, OSError, PathEscapeError):
             return None
 
@@ -232,7 +246,14 @@ class Host:
             path = self.abspath(unix_path)
             if not self._is_inside_root(path):
                 return []
-            return sorted(os.listdir(path))
+            real = os.path.realpath(path)
+            if not self._is_inside_root(real):
+                return []
+            fd = os.open(real, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+            try:
+                return sorted(os.listdir(fd))
+            finally:
+                os.close(fd)
         except (FileNotFoundError, PermissionError, OSError, PathEscapeError):
             return []
 

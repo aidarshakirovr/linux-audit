@@ -1,6 +1,6 @@
 from linux_audit.checks.registry import Fail, Pass, Warn, check
 from linux_audit.host import Host
-from linux_audit.parsers import module_available, parse_modprobe_blacklist
+from linux_audit.parsers import module_status, parse_modprobe_blacklist
 
 # (id, cis, module, title-ru, severity, mitre, mitre_name)
 _FS_MODULES = [
@@ -21,9 +21,14 @@ _FS_MODULES = [
 def _make(mid, cis, mod, title, severity, mitre, mname):
     def _fn(host: Host, _mod=mod):
         bl = parse_modprobe_blacklist(host)
-        available, detail = module_available(host, _mod, bl)
-        if not available:
+        state, detail = module_status(host, _mod, bl)
+        if state == "disabled":
             return Pass(f"{_mod}: {detail}")
+        if state == "blacklist_only":
+            return Warn(
+                f"{_mod}: {detail}",
+                f"Добавьте 'install {_mod} /bin/false' в /etc/modprobe.d/{_mod}.conf (одного blacklist недостаточно).",
+            )
         return Fail(
             f"{_mod}: {detail}",
             f"echo 'install {_mod} /bin/false' > /etc/modprobe.d/{_mod}.conf && echo 'blacklist {_mod}' >> /etc/modprobe.d/{_mod}.conf",
@@ -52,7 +57,9 @@ for row in _FS_MODULES:
        rationale="На Ubuntu squashfs часто нужен для snap. Проверка носит рекомендательный характер.")
 def mod_12(host: Host):
     bl = parse_modprobe_blacklist(host)
-    available, detail = module_available(host, "squashfs", bl)
-    if not available:
+    state, detail = module_status(host, "squashfs", bl)
+    if state == "disabled":
         return Pass(f"squashfs: {detail}")
+    if state == "blacklist_only":
+        return Warn(f"squashfs: {detail}", "Добавьте install squashfs /bin/false, если модуль не нужен.")
     return Warn(f"squashfs доступен: {detail}", "Отключайте squashfs только если snap и подобные ФС не используются.")

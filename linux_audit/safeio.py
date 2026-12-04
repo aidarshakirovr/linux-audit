@@ -1,22 +1,35 @@
-"""Запись отчётов с ограниченными правами."""
+"""Запись и чтение файлов без следования по симлинкам, с режимом 0600."""
 
 from __future__ import annotations
 
 import os
+import stat
 
 
 def write_private(path: str, text: str, mode: int = 0o600) -> None:
-    """Создаёт или перезаписывает файл с режимом 0600 (не зависит от umask)."""
+    """Создаёт или перезаписывает файл с режимом 0600 до записи. Симлинки отклоняются."""
     directory = os.path.dirname(path)
     if directory:
         os.makedirs(directory, exist_ok=True)
-    flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC
+    flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_NOFOLLOW
     fd = os.open(path, flags, mode)
     try:
-        with os.fdopen(fd, "w", encoding="utf-8") as fh:
-            fh.write(text)
-            fd = -1  # closed by fdopen
+        os.fchmod(fd, mode)
+        data = text.encode("utf-8")
+        written = 0
+        while written < len(data):
+            written += os.write(fd, data[written:])
     finally:
-        if fd >= 0:
-            os.close(fd)
-    os.chmod(path, mode)
+        os.close(fd)
+
+
+def read_nofollow(path: str, max_bytes: int = 1_000_000) -> bytes:
+    """Читает обычный файл, не следуя по симлинку (O_NOFOLLOW)."""
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
+    try:
+        st = os.fstat(fd)
+        if not stat.S_ISREG(st.st_mode):
+            raise IsADirectoryError(path)
+        return os.read(fd, max_bytes)
+    finally:
+        os.close(fd)

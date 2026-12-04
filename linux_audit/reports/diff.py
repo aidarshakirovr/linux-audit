@@ -4,6 +4,8 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 
+from linux_audit.safeio import read_nofollow
+
 from linux_audit.models import CheckResult, Report
 from linux_audit.reports.html import render_html
 from linux_audit.reports.json_report import report_from_dict
@@ -21,7 +23,7 @@ class DiffItem:
 
 
 def load_report(path: str) -> Report:
-    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    data = json.loads(read_nofollow(path).decode("utf-8"))
     return report_from_dict(data)
 
 

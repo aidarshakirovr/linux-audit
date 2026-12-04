@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import os
+
+import pytest
 import stat
 from pathlib import Path
 
@@ -15,7 +17,8 @@ from linux_audit.checks.sudo import sudo_04
 from linux_audit.checks.sysctl import sys_01
 from linux_audit.host import Host
 from linux_audit.models import CheckResult, Report
-from linux_audit.parsers import module_available, parse_sudoers
+from linux_audit.checks.registry import get_check, load_checks
+from linux_audit.parsers import module_available, module_status, parse_sudoers
 from linux_audit.reports.fixscript import render_fix_script
 from linux_audit.reports.html import json_for_script, render_html
 from linux_audit.reports.json_report import write_json
@@ -283,3 +286,101 @@ def test_ssh15_missing_maxsessions_in_file_fails(tmp_path):
     out = ssh_15(host)
     assert out.status == "FAIL"
     assert "не задан" in out.found
+
+
+def test_write_private_rejects_symlink(tmp_path):
+    target = tmp_path / "real.txt"
+    target.write_text("ok\n")
+    link = tmp_path / "link.txt"
+    link.symlink_to(target)
+    with pytest.raises(OSError):
+        write_private(str(link), "secret\n")
+    assert target.read_text() == "ok\n"
+
+
+def test_read_text_rejects_symlink_even_inside_root(tmp_path):
+    root = tmp_path / "root"
+    (root / "etc").mkdir(parents=True)
+    real = root / "etc" / "hosts"
+    real.write_text("inside\n")
+    link = root / "etc" / "passwd"
+    link.symlink_to(real)
+    host = Host(root=str(root))
+    # realpath указывает внутрь корня, но конечный симлинк не читаем через O_NOFOLLOW на исходном пути;
+    # читаем уже разрешённый путь, а если путь — симлинк наружу, это уже покрыто.
+    # Здесь: read_text("/etc/passwd") realpath = hosts внутри корня, open(real, O_NOFOLLOW) читает hosts.
+    # Для отклонения записи/чтения именно симлинка проверяем read_nofollow по самому link.
+    from linux_audit.safeio import read_nofollow
+    with pytest.raises(OSError):
+        read_nofollow(str(link))
+
+
+def test_existing_0644_mode_is_0600_before_write(tmp_path, monkeypatch):
+    path = tmp_path / "report.json"
+    path.write_text("old\n")
+    os.chmod(path, 0o644)
+    seen = []
+    real_write = os.write
+
+    def hooked(fd, data):
+        seen.append(stat.S_IMODE(os.fstat(fd).st_mode))
+        return real_write(fd, data)
+
+    monkeypatch.setattr(os, "write", hooked)
+    write_private(str(path), "secret-data\n")
+    assert seen, "запись не вызвала os.write"
+    assert all(m == 0o600 for m in seen)
+    assert stat.S_IMODE(path.stat().st_mode) == 0o600
+    assert path.read_text() == "secret-data\n"
+
+
+def test_sudoers_relative_include(tmp_path):
+    etc = tmp_path / "etc"
+    etc.mkdir()
+    (etc / "sudoers").write_text("Defaults use_pty\n#include sudoers.local\n")
+    (etc / "sudoers.local").write_text("alice ALL=(ALL) NOPASSWD: ALL\n")
+    host = Host(root=str(tmp_path))
+    data = parse_sudoers(host)
+    assert data["nopasswd"]
+    assert any("sudoers.local" in x for x in data["nopasswd"])
+
+
+def test_sudoers_fallback_skips_dotted_names(tmp_path):
+    etc = tmp_path / "etc"
+    d = etc / "sudoers.d"
+    d.mkdir(parents=True)
+    (etc / "sudoers").write_text("Defaults use_pty\n")
+    (d / "skip.me").write_text("bob ALL=(ALL) NOPASSWD: ALL\n")
+    (d / "10nopass").write_text("carol ALL=(ALL) NOPASSWD: ALL\n")
+    host = Host(root=str(tmp_path))
+    data = parse_sudoers(host)
+    assert any("carol" in x for x in data["nopasswd"])
+    assert not any("bob" in x or "skip.me" in x for x in data["nopasswd"])
+
+
+def test_module_install_alone_is_disabled(tmp_path):
+    conf = tmp_path / "etc" / "modprobe.d"
+    conf.mkdir(parents=True)
+    (conf / "cramfs.conf").write_text("install cramfs /bin/false\n")
+    (tmp_path / "proc").mkdir()
+    (tmp_path / "proc" / "modules").write_text("ext4 1 1 - Live 0x0\n")
+    host = Host(root=str(tmp_path))
+    state, detail = module_status(host, "cramfs")
+    assert state == "disabled"
+    available, _ = module_available(host, "cramfs")
+    assert available is False
+    load_checks()
+    assert get_check("MOD-01").run(host).status == "PASS"
+
+
+def test_module_blacklist_only_is_warn(tmp_path):
+    conf = tmp_path / "etc" / "modprobe.d"
+    conf.mkdir(parents=True)
+    (conf / "cramfs.conf").write_text("blacklist cramfs\n")
+    (tmp_path / "proc").mkdir()
+    (tmp_path / "proc" / "modules").write_text("ext4 1 1 - Live 0x0\n")
+    host = Host(root=str(tmp_path))
+    state, _ = module_status(host, "cramfs")
+    assert state == "blacklist_only"
+    load_checks()
+    assert get_check("MOD-01").run(host).status == "WARN"

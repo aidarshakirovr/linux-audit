@@ -209,7 +209,8 @@ def parse_sudoers(host: Host) -> dict[str, object]:
     _add("/etc/sudoers")
     if host.exists("/etc/sudoers.d"):
         for name in host.listdir("/etc/sudoers.d"):
-            if name.startswith(".") or name.endswith("~"):
+            # как в #includedir: visudo игнорирует имена с точкой и ~
+            if name.startswith(".") or name.endswith("~") or "." in name:
                 continue
             _add(f"/etc/sudoers.d/{name}")
     return {
@@ -431,25 +432,30 @@ def parse_modprobe_blacklist(host: Host) -> dict[str, set[str]]:
     return actions
 
 
-def module_available(host: Host, name: str, blacklists: dict[str, set[str]] | None = None) -> tuple[bool, str]:
-    """True если модуль всё ещё можно загрузить."""
+def module_status(host: Host, name: str, blacklists: dict[str, set[str]] | None = None) -> tuple[str, str]:
+    """Состояние модуля: loaded / disabled / blacklist_only / available."""
     blacklists = blacklists if blacklists is not None else parse_modprobe_blacklist(host)
     actions = blacklists.get(name, set())
     loaded_text = host.read_text("/proc/modules") or ""
     loaded = any(line.split()[0] == name for line in loaded_text.splitlines() if line.strip())
     if loaded:
-        return True, "загружен"
+        return "loaded", "загружен"
     has_install = "install_true" in actions
     has_blacklist = "blacklist" in actions
-    if has_install and has_blacklist:
-        return False, "отключён в modprobe: install /bin/false и blacklist"
     if has_install:
-        return True, "есть install /bin/false, но нет blacklist"
+        extra = " и blacklist" if has_blacklist else ""
+        return "disabled", f"отключён в modprobe: install /bin/false{extra}"
     if has_blacklist:
-        return True, "есть только blacklist, нет install /bin/false"
+        return "blacklist_only", "есть только blacklist, нет install /bin/false"
     if host.exists(f"/sys/module/{name}"):
-        return True, "присутствует в /sys/module"
-    return True, "нет явного запрета в modprobe.d"
+        return "available", "присутствует в /sys/module"
+    return "available", "нет явного запрета в modprobe.d"
+
+
+def module_available(host: Host, name: str, blacklists: dict[str, set[str]] | None = None) -> tuple[bool, str]:
+    """True если модуль всё ещё можно загрузить (не отключён через install)."""
+    state, detail = module_status(host, name, blacklists)
+    return state != "disabled", detail
 
 
 def parse_pwquality(text: str) -> dict[str, str]:
