@@ -362,6 +362,8 @@ def ssh_15(host: Host):
     cfg, src, skip = _need(host)
     if skip:
         return skip
+    if "maxsessions" not in cfg and src != "sshd -T":
+        return Fail(f"{src}: MaxSessions не задан явно", "Задайте MaxSessions 10 или меньше в sshd_config.")
     val = parse_int(cfg.get("maxsessions"), 10)
     found = f"{src}: MaxSessions {val}"
     if val is not None and val <= 10:

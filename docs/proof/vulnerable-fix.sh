@@ -2,7 +2,7 @@
 # Скрипт ИСПРАВЛЕНИЙ, сгенерированный linux-audit.
 # Он ничего не применяет сам по себе: откройте, проверьте каждую команду
 # и выполняйте только то, что подходит этому хосту.
-# Дата отчёта: 2026-12-04 22:56:46 MSK
+# Дата отчёта: 2026-12-04 23:12:26 MSK
 # Хост: vulnerable.example
 # Оценка: 8/100
 set -euo pipefail
@@ -327,8 +327,8 @@ echo
 # --- FILE-08 [FAIL/high] Нет посторонних world-writable файлов
 # CIS 7.1.11: Ensure world writable files and directories are secured
 # MITRE ATT&CK: T1222.002, T1574
-# Найдено: /tmp/backdoor.sh 0777; /home/ubuntu/world.txt 0666; /etc/crontab 0666
-# Уберите право на запись для other (chmod o-w) или удалите лишние файлы.
+# Найдено: /tmp/backdoor.sh 0777 (файл); /home/ubuntu/world.txt 0666 (файл); /etc/crontab 0666 (файл)
+# Уберите право на запись для other (chmod o-w) или поставьте sticky bit на каталог (chmod +t).
 
 # --- FILE-09 [FAIL/medium] SUID/SGID в подозрительных путях
 # CIS 7.1.13: Ensure SUID and SGID files are reviewed

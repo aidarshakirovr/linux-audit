@@ -34,6 +34,7 @@ class FileStat:
     sgid: bool = False
     world_writable: bool = False
     sticky: bool = False
+    denied: bool = False
 
     def mode_oct(self) -> str:
         return format(self.mode & 0o7777, "04o") if self.exists else "----"
@@ -137,6 +138,22 @@ class Host:
             raise PathEscapeError(f"путь вне корня аудита: {unix_path}")
         return full
 
+    def _root_real(self) -> str:
+        try:
+            return os.path.realpath(self.root)
+        except OSError:
+            return os.path.normpath(self.root)
+
+    def _is_inside_root(self, path: str) -> bool:
+        root = self._root_real()
+        try:
+            real = os.path.realpath(path)
+        except OSError:
+            return False
+        if root == os.sep:
+            return os.path.isabs(real)
+        return real == root or real.startswith(root + os.sep)
+
     def exists(self, unix_path: str) -> bool:
         try:
             return os.path.lexists(self.abspath(unix_path))
@@ -148,12 +165,18 @@ class Host:
             path = self.abspath(unix_path)
         except PathEscapeError:
             return FileStat(exists=False, path=unix_path)
+        if follow and not self._is_inside_root(path):
+            return FileStat(exists=False, path=unix_path, denied=True)
         try:
             st = os.stat(path, follow_symlinks=follow)
-        except (FileNotFoundError, PermissionError, OSError):
+        except FileNotFoundError:
+            return FileStat(exists=False, path=unix_path)
+        except (PermissionError, OSError):
             if not os.path.lexists(path):
                 return FileStat(exists=False, path=unix_path)
-            return FileStat(exists=False, path=unix_path)
+            return FileStat(exists=False, path=unix_path, denied=True)
+        if follow and not self._is_inside_root(path):
+            return FileStat(exists=False, path=unix_path, denied=True)
         mode = stat.S_IMODE(st.st_mode)
         owner = _name_or_id(st.st_uid, pwd_name)
         group = _gname_or_id(st.st_gid)
@@ -187,7 +210,12 @@ class Host:
     def read_text(self, unix_path: str, max_bytes: int = 1_000_000) -> str | None:
         try:
             path = self.abspath(unix_path)
-            with open(path, "rb") as fh:
+            if not self._is_inside_root(path):
+                return None
+            real = os.path.realpath(path)
+            if not self._is_inside_root(real):
+                return None
+            with open(real, "rb") as fh:
                 data = fh.read(max_bytes)
             return data.decode("utf-8", errors="replace")
         except (FileNotFoundError, PermissionError, IsADirectoryError, OSError, PathEscapeError):
@@ -201,7 +229,10 @@ class Host:
 
     def listdir(self, unix_path: str) -> list[str]:
         try:
-            return sorted(os.listdir(self.abspath(unix_path)))
+            path = self.abspath(unix_path)
+            if not self._is_inside_root(path):
+                return []
+            return sorted(os.listdir(path))
         except (FileNotFoundError, PermissionError, OSError, PathEscapeError):
             return []
 
@@ -334,10 +365,7 @@ class Host:
         res = self.run(["sysctl", "-n", key])
         if res.ok:
             return res.stdout.strip().split()[0] if res.stdout.strip() else ""
-        # sysctl.conf fallback
-        conf = self._read_sysctl_conf()
-        if key in conf:
-            return conf[key]
+        # Не подставляем значение из sysctl.conf: это не runtime.
         return None
 
     def _read_sysctl_conf(self) -> dict[str, str]:

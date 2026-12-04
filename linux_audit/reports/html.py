@@ -4,11 +4,26 @@ import html
 import json
 from pathlib import Path
 
+from linux_audit.safeio import write_private
+
 from linux_audit.models import Report
 
 
 def _esc(value: object) -> str:
     return html.escape("" if value is None else str(value), quote=True)
+
+
+def json_for_script(obj) -> str:
+    """JSON, безопасный для вставки в <script>: не даёт закрыть тег и не ломает строку."""
+    text = json.dumps(obj, ensure_ascii=False)
+    return (
+        text.replace("<", "\\u003c")
+        .replace(">", "\\u003e")
+        .replace("&", "\\u0026")
+        .replace("\u2028", "\\u2028")
+        .replace("\u2029", "\\u2029")
+    )
+
 
 
 def render_html(report: Report, path: str | None = None) -> str:
@@ -30,7 +45,7 @@ def render_html(report: Report, path: str | None = None) -> str:
                 "rationale": item.rationale,
             }
         )
-    payload = json.dumps(rows, ensure_ascii=False)
+    payload = json_for_script(rows)
     counts = report.counts
     score = report.score
     # SVG ring
@@ -331,5 +346,5 @@ draw();
     if ".hide {" not in page:
         page = page.replace(".empty {", ".hide { display: none; }\n.empty {")
     if path:
-        Path(path).write_text(page, encoding="utf-8")
+        write_private(path, page)
     return page

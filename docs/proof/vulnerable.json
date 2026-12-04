@@ -2,7 +2,7 @@
   "tool": "linux-audit",
   "version": "1.0.0",
   "hostname": "vulnerable.example",
-  "generated_at": "2026-12-04 22:56:46 MSK",
+  "generated_at": "2026-12-04 23:12:26 MSK",
   "root": "/workspace/linux-audit/tests/fixtures/vulnerable",
   "score": 8,
   "counts": {
@@ -1129,8 +1129,8 @@
       "cis_title": "Ensure world writable files and directories are secured",
       "severity": "high",
       "status": "FAIL",
-      "found": "/tmp/backdoor.sh 0777; /home/ubuntu/world.txt 0666; /etc/crontab 0666",
-      "remediation": "Уберите право на запись для other (chmod o-w) или удалите лишние файлы.",
+      "found": "/tmp/backdoor.sh 0777 (файл); /home/ubuntu/world.txt 0666 (файл); /etc/crontab 0666 (файл)",
+      "remediation": "Уберите право на запись для other (chmod o-w) или поставьте sticky bit на каталог (chmod +t).",
       "mitre": [
         "T1222.002",
         "T1574"

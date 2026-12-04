@@ -129,30 +129,58 @@ def sshd_effective(host: Host) -> tuple[dict[str, str], str]:
 
 
 def parse_sudoers(host: Host) -> dict[str, object]:
-    """Собирает Defaults и признаки NOPASSWD / !authenticate по всем sudoers."""
-    files = ["/etc/sudoers"]
-    if host.exists("/etc/sudoers.d"):
-        for name in host.listdir("/etc/sudoers.d"):
-            if name.startswith(".") or name.endswith("~") or name.endswith(".disabled"):
-                continue
-            files.append(f"/etc/sudoers.d/{name}")
+    """Собирает Defaults и признаки NOPASSWD / !authenticate по всем sudoers.
+
+    Раскрывает #include, @include, #includedir и @includedir, с защитой от циклов.
+    """
+    files: list[str] = []
+    seen: set[str] = set()
     defaults: dict[str, str] = {}
     flags: list[str] = []
     nopasswd: list[str] = []
     no_auth: list[str] = []
     raw_lines: list[str] = []
-    for path in files:
+    include_re = re.compile(r"^[#@](include(?:dir)?)\s+(\S+)", re.I)
+
+    def _add(path: str) -> None:
+        try:
+            real = host.abspath(path)
+        except Exception:
+            return
+        if real in seen:
+            return
+        seen.add(real)
+        files.append(path)
         text = host.read_text(path)
         if text is None:
-            continue
+            return
         buf = ""
         for raw in text.splitlines():
             stripped = raw.rstrip()
             if stripped.endswith("\\"):
                 buf += stripped[:-1] + " "
                 continue
-            line = _strip_comment(buf + stripped)
+            combined = (buf + stripped).strip()
             buf = ""
+            if not combined:
+                continue
+            match = include_re.match(combined)
+            if match:
+                kind = match.group(1).lower()
+                target = match.group(2).strip().strip('"').strip("'")
+                if not target.startswith("/"):
+                    parent = path.rsplit("/", 1)[0] if "/" in path else "/"
+                    target = f"{parent}/{target}"
+                if kind == "includedir":
+                    for name in host.listdir(target):
+                        # visudo: в includedir пропускаются имена с точкой и ~
+                        if name.startswith(".") or name.endswith("~") or "." in name:
+                            continue
+                        _add(f"{target.rstrip('/')}/{name}")
+                else:
+                    _add(target)
+                continue
+            line = _strip_comment(combined)
             if not line:
                 continue
             raw_lines.append(f"{path}: {line}")
@@ -177,6 +205,13 @@ def parse_sudoers(host: Host) -> dict[str, object]:
                 nopasswd.append(f"{path}: {line}")
             if re.search(r"!authenticate", line, re.I):
                 no_auth.append(f"{path}: {line}")
+
+    _add("/etc/sudoers")
+    if host.exists("/etc/sudoers.d"):
+        for name in host.listdir("/etc/sudoers.d"):
+            if name.startswith(".") or name.endswith("~"):
+                continue
+            _add(f"/etc/sudoers.d/{name}")
     return {
         "defaults": defaults,
         "flags": flags,
@@ -185,7 +220,6 @@ def parse_sudoers(host: Host) -> dict[str, object]:
         "files": files,
         "lines": raw_lines,
     }
-
 
 def _split_sudo_defaults(body: str) -> list[str]:
     items = []
@@ -405,9 +439,14 @@ def module_available(host: Host, name: str, blacklists: dict[str, set[str]] | No
     loaded = any(line.split()[0] == name for line in loaded_text.splitlines() if line.strip())
     if loaded:
         return True, "загружен"
-    if "install_true" in actions or "blacklist" in actions:
-        return False, "отключён в modprobe: " + ", ".join(sorted(actions))
-    # lsmod / sys
+    has_install = "install_true" in actions
+    has_blacklist = "blacklist" in actions
+    if has_install and has_blacklist:
+        return False, "отключён в modprobe: install /bin/false и blacklist"
+    if has_install:
+        return True, "есть install /bin/false, но нет blacklist"
+    if has_blacklist:
+        return True, "есть только blacklist, нет install /bin/false"
     if host.exists(f"/sys/module/{name}"):
         return True, "присутствует в /sys/module"
     return True, "нет явного запрета в modprobe.d"

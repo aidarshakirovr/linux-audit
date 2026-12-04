@@ -6,12 +6,20 @@ from linux_audit.host import Host
        cis_title="Ensure a host-based firewall is enabled (ufw/nftables/iptables)", severity="high",
        mitre=["T1562.004", "T1190"], mitre_names=["Disable or Modify System Firewall", "Exploit Public-Facing Application"])
 def fw_01(host: Host):
+    # Состояние юнита systemd не считается включённым файрволом.
+    ufw_conf = host.read_text("/etc/ufw/ufw.conf") or ""
+    enabled = False
+    for raw in ufw_conf.splitlines():
+        line = raw.split("#", 1)[0].strip().replace(" ", "")
+        if line.upper().startswith("ENABLED=") and line.split("=", 1)[-1].lower() in {"yes", "true", "1"}:
+            enabled = True
     ufw = host.run(["ufw", "status"])
-    if ufw.ok and "Status: active" in ufw.stdout:
-        return Pass("ufw активен")
-    # service
-    if host.service_state("ufw") == "active":
-        return Pass("служба ufw active")
+    status_text = (ufw.stdout or "") + (ufw.stderr or "")
+    if "Status: inactive" in status_text:
+        # Явно выключен — не PASS, даже если юнит active или ENABLED=yes устарел.
+        enabled = False
+    elif "Status: active" in status_text or enabled:
+        return Pass("ufw активен" if "Status: active" in status_text else "ENABLED=yes в /etc/ufw/ufw.conf")
     nft = host.run(["nft", "list", "ruleset"])
     if nft.ok and nft.stdout.strip() and "hook" in nft.stdout:
         return Pass("обнаружены правила nftables")

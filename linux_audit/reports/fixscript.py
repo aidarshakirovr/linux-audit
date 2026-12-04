@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from linux_audit.safeio import write_private
+
 from linux_audit.models import Report, Status
 
 
@@ -43,7 +45,7 @@ def render_fix_script(report: Report, path: str | None = None) -> str:
         lines.append("")
     text = "\n".join(lines)
     if path:
-        Path(path).write_text(text, encoding="utf-8")
+        write_private(path, text)
     return text
 
 

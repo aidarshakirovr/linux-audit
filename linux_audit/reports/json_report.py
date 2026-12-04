@@ -3,13 +3,15 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from linux_audit.safeio import write_private
+
 from linux_audit.models import CheckResult, Report
 
 
 def write_json(report: Report, path: str | None = None) -> str:
     text = json.dumps(report.to_dict(), ensure_ascii=False, indent=2) + "\n"
     if path:
-        Path(path).write_text(text, encoding="utf-8")
+        write_private(path, text)
     return text
 
 

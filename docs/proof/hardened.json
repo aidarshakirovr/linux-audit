@@ -2,7 +2,7 @@
   "tool": "linux-audit",
   "version": "1.0.0",
   "hostname": "hardened.example",
-  "generated_at": "2026-12-04 22:56:46 MSK",
+  "generated_at": "2026-12-04 23:12:26 MSK",
   "root": "/workspace/linux-audit/tests/fixtures/hardened",
   "score": 100,
   "counts": {
@@ -1129,7 +1129,7 @@
       "cis_title": "Ensure world writable files and directories are secured",
       "severity": "high",
       "status": "PASS",
-      "found": "в ограниченных путях world-writable файлов не найдено",
+      "found": "в ограниченных путях нет world-writable файлов и каталогов без sticky",
       "remediation": "",
       "mitre": [
         "T1222.002",
@@ -1335,7 +1335,7 @@
       "cis_title": "Ensure cramfs kernel module is not available",
       "severity": "medium",
       "status": "PASS",
-      "found": "cramfs: отключён в modprobe: blacklist, install_true",
+      "found": "cramfs: отключён в modprobe: install /bin/false и blacklist",
       "remediation": "",
       "mitre": [
         "T1611",
@@ -1354,7 +1354,7 @@
       "cis_title": "Ensure freevxfs kernel module is not available",
       "severity": "low",
       "status": "PASS",
-      "found": "freevxfs: отключён в modprobe: blacklist, install_true",
+      "found": "freevxfs: отключён в modprobe: install /bin/false и blacklist",
       "remediation": "",
       "mitre": [
         "T1611"
@@ -1372,7 +1372,7 @@
       "cis_title": "Ensure hfs kernel module is not available",
       "severity": "low",
       "status": "PASS",
-      "found": "hfs: отключён в modprobe: blacklist, install_true",
+      "found": "hfs: отключён в modprobe: install /bin/false и blacklist",
       "remediation": "",
       "mitre": [
         "T1091"
@@ -1390,7 +1390,7 @@
       "cis_title": "Ensure hfsplus kernel module is not available",
       "severity": "low",
       "status": "PASS",
-      "found": "hfsplus: отключён в modprobe: blacklist, install_true",
+      "found": "hfsplus: отключён в modprobe: install /bin/false и blacklist",
       "remediation": "",
       "mitre": [
         "T1091"
@@ -1408,7 +1408,7 @@
       "cis_title": "Ensure jffs2 kernel module is not available",
       "severity": "low",
       "status": "PASS",
-      "found": "jffs2: отключён в modprobe: blacklist, install_true",
+      "found": "jffs2: отключён в modprobe: install /bin/false и blacklist",
       "remediation": "",
       "mitre": [
         "T1611"
@@ -1426,7 +1426,7 @@
       "cis_title": "Ensure udf kernel module is not available",
       "severity": "low",
       "status": "PASS",
-      "found": "udf: отключён в modprobe: blacklist, install_true",
+      "found": "udf: отключён в modprobe: install /bin/false и blacklist",
       "remediation": "",
       "mitre": [
         "T1091"
@@ -1444,7 +1444,7 @@
       "cis_title": "Ensure usb-storage kernel module is not available",
       "severity": "medium",
       "status": "PASS",
-      "found": "usb-storage: отключён в modprobe: blacklist, install_true",
+      "found": "usb-storage: отключён в modprobe: install /bin/false и blacklist",
       "remediation": "",
       "mitre": [
         "T1091"
@@ -1462,7 +1462,7 @@
       "cis_title": "Ensure dccp kernel module is not available",
       "severity": "medium",
       "status": "PASS",
-      "found": "dccp: отключён в modprobe: blacklist, install_true",
+      "found": "dccp: отключён в modprobe: install /bin/false и blacklist",
       "remediation": "",
       "mitre": [
         "T1090"
@@ -1480,7 +1480,7 @@
       "cis_title": "Ensure tipc kernel module is not available",
       "severity": "medium",
       "status": "PASS",
-      "found": "tipc: отключён в modprobe: blacklist, install_true",
+      "found": "tipc: отключён в modprobe: install /bin/false и blacklist",
       "remediation": "",
       "mitre": [
         "T1090"
@@ -1498,7 +1498,7 @@
       "cis_title": "Ensure rds kernel module is not available",
       "severity": "medium",
       "status": "PASS",
-      "found": "rds: отключён в modprobe: blacklist, install_true",
+      "found": "rds: отключён в modprobe: install /bin/false и blacklist",
       "remediation": "",
       "mitre": [
         "T1090"
@@ -1516,7 +1516,7 @@
       "cis_title": "Ensure sctp kernel module is not available",
       "severity": "medium",
       "status": "PASS",
-      "found": "sctp: отключён в modprobe: blacklist, install_true",
+      "found": "sctp: отключён в modprobe: install /bin/false и blacklist",
       "remediation": "",
       "mitre": [
         "T1090"
@@ -1534,7 +1534,7 @@
       "cis_title": "Ensure squashfs kernel module is not available",
       "severity": "low",
       "status": "PASS",
-      "found": "squashfs: отключён в modprobe: blacklist, install_true",
+      "found": "squashfs: отключён в modprobe: install /bin/false и blacklist",
       "remediation": "",
       "mitre": [
         "T1611"

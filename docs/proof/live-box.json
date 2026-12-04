@@ -2,7 +2,7 @@
   "tool": "linux-audit",
   "version": "1.0.0",
   "hostname": "lab-host",
-  "generated_at": "2026-12-04 22:59:53 MSK",
+  "generated_at": "2026-12-04 23:12:04 MSK",
   "root": "/",
   "score": 48,
   "counts": {
@@ -1129,8 +1129,8 @@
       "cis_title": "Ensure world writable files and directories are secured",
       "severity": "high",
       "status": "FAIL",
-      "found": "/tmp/app-8.log 0666; /tmp/app-1.log 0666; /tmp/app-2.log 0666; /tmp/app-3.log 0666; /tmp/app-4.log 0666; /tmp/app-5.log 0666; /tmp/app-6.log 0666; /tmp/app-7.log 0666; /tmp/pytest-of-labuser/pytest-3/test_overrides_for_always_ok_c0/etc/shadow 0666; /tmp/pytest-of-labuser/pytest-3/test_overrides_for_always_ok_c0/etc/passwd 0666; /tmp/pytest-of-labuser/pytest-3/test_overrides_for_always_ok_c0/etc/issue 0666; /tmp/pytest-of-labuser/pytest-2/test_overrides_for_always_ok_c0/etc/shadow 0666; /tmp/pytest-of-labuser/pytest-2/test_overrides_for_always_ok_c0/etc/passwd 0666; /tmp/pytest-of-labuser/pytest-2/test_overrides_for_always_ok_c0/etc/issue 0666; /tmp/app-9.log 0666",
-      "remediation": "Уберите право на запись для other (chmod o-w) или удалите лишние файлы.",
+      "found": "/tmp/app-8.log 0666 (файл); /tmp/app-1.log 0666 (файл); /tmp/app-2.log 0666 (файл); /tmp/app-3.log 0666 (файл); /tmp/app-4.log 0666 (файл); /tmp/app-5.log 0666 (файл); /tmp/app-6.log 0666 (файл); /tmp/app-7.log 0666 (файл); /tmp/pytest-of-labuser/pytest-7/test_overrides_for_always_ok_c0/etc/shadow 0666 (файл); /tmp/pytest-of-labuser/pytest-7/test_overrides_for_always_ok_c0/etc/passwd 0666 (файл); /tmp/pytest-of-labuser/pytest-7/test_overrides_for_always_ok_c0/etc/issue 0666 (файл); /tmp/pytest-of-labuser/pytest-7/test_file08_world_writable_dir0/opt 0777 (каталог); /tmp/pytest-of-labuser/pytest-6/test_overrides_for_always_ok_c0/etc/shadow 0666 (файл); /tmp/pytest-of-labuser/pytest-6/test_overrides_for_always_ok_c0/etc/passwd 0666 (файл); /tmp/pytest-of-labuser/pytest-6/test_overrides_for_always_ok_c0/etc/issue 0666 (файл)",
+      "remediation": "Уберите право на запись для other (chmod o-w) или поставьте sticky bit на каталог (chmod +t).",
       "mitre": [
         "T1222.002",
         "T1574"

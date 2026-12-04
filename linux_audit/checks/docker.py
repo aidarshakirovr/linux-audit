@@ -22,8 +22,8 @@ def dock_01(host: Host):
     found = f"{path} {st.mode_oct()} {owner}:{group}"
     if st.world_writable or not mode_not_wider(st.mode, 0o660):
         return Fail(found, "chmod 0660 /var/run/docker.sock && chown root:docker /var/run/docker.sock")
-    if owner != "root":
-        return Fail(found, "Владелец сокета должен быть root, группа docker.")
+    if owner != "root" or group not in {"docker", "root"}:
+        return Fail(found, "Владелец сокета должен быть root, группа docker или root.")
     return Pass(found)
 
 

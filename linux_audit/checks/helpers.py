@@ -44,29 +44,15 @@ def file_perm_result(host: Host, path: str, max_mode: int, owners: tuple[str, ..
     from linux_audit.checks.registry import Fail, Pass, Skip
 
     st = host.stat(path)
+    if st.denied:
+        return Skip(f"{path} нет прав на чтение метаданных", "Запустите с правами, достаточными для stat.")
     if not st.exists:
         return Skip(f"{path} не найден")
-    owner, group = resolve_owner(host, st)
-    # For virtual roots, host may create files as the current user; also accept
-    # expected names from fixture metadata written in xattr-less trees if uid
-    # maps via /etc/passwd.
-    ok_owner = owner in owners or (not host.is_virtual and st.uid == 0 and "root" in owners)
-    ok_group = group in groups or (not host.is_virtual and st.gid == 0 and "root" in groups)
-    # In fixtures we chown if possible; if not, compare against expected if
-    # /etc/passwd says the file uid is root.
-    if host.is_virtual:
-        # If passwd maps this uid to an allowed name, honor it (already in owner).
-        # If chown failed, treat uid of current user as acceptable only when
-        # a sidecar expected owner is not used; tests chmod correctly even if
-        # owner stays 'box'. For demo fixtures we still check mode strictly
-        # and owner when uid is 0 or name matches.
-        if st.uid != 0 and owner not in owners:
-            # Mode still matters; owner is WARN-level if we cannot chown.
-            if mode_not_wider(st.mode, max_mode):
-                return Pass(
-                    f"{path} режим {st.mode_oct()}, владелец {owner}:{group} "
-                    f"(в фикстуре uid={st.uid}, ожидается {'/'.join(owners)})"
-                )
+    owner, group = st.owner, st.group
+    if owner.isdigit() or not owner:
+        owner, group = resolve_owner(host, st)
+    ok_owner = owner in owners
+    ok_group = group in groups
     if mode_not_wider(st.mode, max_mode) and ok_owner and ok_group:
         return Pass(f"{path} режим {st.mode_oct()} {owner}:{group}")
     return Fail(

@@ -89,19 +89,19 @@ def file_08(host: Host):
         if timeout:
             timed = True
             continue
-        if not st.exists or not st.is_file:
+        if not st.exists:
             continue
-        if st.world_writable and not st.sticky:
-            # skip files we planted only? report all
-            found.append(f"{st.path} {st.mode_oct()}")
+        if st.world_writable and not st.sticky and (st.is_file or st.is_dir):
+            kind = "каталог" if st.is_dir else "файл"
+            found.append(f"{st.path} {st.mode_oct()} ({kind})")
             if len(found) >= 15:
                 break
     if found:
         extra = " (обход ограничен по времени, список неполный)" if timed else ""
-        return Fail("; ".join(found) + extra, "Уберите право на запись для other (chmod o-w) или удалите лишние файлы.")
+        return Fail("; ".join(found) + extra, "Уберите право на запись для other (chmod o-w) или поставьте sticky bit на каталог (chmod +t).")
     if timed:
-        return Warn("за отведённое время world-writable файлов не найдено, обход неполный", "Повторите поиск от root без ограничения, если требуется полный аудит.")
-    return Pass("в ограниченных путях world-writable файлов не найдено")
+        return Warn("за отведённое время world-writable файлов и каталогов не найдено, обход неполный", "Повторите поиск от root без ограничения, если требуется полный аудит.")
+    return Pass("в ограниченных путях нет world-writable файлов и каталогов без sticky")
 
 
 @check(id="FILE-09", title="SUID/SGID в подозрительных путях", category="files", cis="7.1.13",
