@@ -352,6 +352,22 @@ ASLR и десятки других замечаний. Готовые отчё�
 
 ![vulnerable, оценка 8/100](docs/proof/vulnerable.png)
 
+## Живой прогон
+
+4 декабря 2026, 22:59 (МСК), сканер прогнали вживую на учебной Linux-машине:
+только чтение, с sudo без пароля. Оценка **48/100** (44 PASS, 57 FAIL, 5 WARN, 30 SKIP).
+
+OpenSSH на этой машине не установлен, поэтому все SSH-проверки получили SKIP
+и не вошли в знаменатель. Среди замечаний: NOPASSWD в sudoers, слабая политика
+паролей и PAM, /tmp без отдельного раздела и noexec, нет файрвола и auditd,
+открытый Docker API на 2375/tcp, нет синхронизации времени.
+
+Имена хоста, пользователей и внутренних служб в отчёте обезличены.
+
+- [live-box.html](docs/proof/live-box.html), [live-box.json](docs/proof/live-box.json)
+
+![живой прогон, оценка 48/100](docs/proof/live-box.png)
+
 HTML-отчёт полностью офлайн: поиск, фильтры по статусу, серьёзности и категории.
 
 Оценка 0–100 считается по весам: critical 10, high 6, medium 3, low 1.
@@ -388,7 +404,7 @@ make test
 | `--skip id,category` | Пропустить подмножество |
 | `--min-severity` | critical / high / medium / low |
 | `--fail-on` | Порог ненулевого кода; `never` — всегда 0 |
-| `linux-audit diff old.json new.json` | Сравнение двух отчётов |
+| `linux-audit diff old.json new.json` | Сравнение двух отчётов; переход в SKIP или из SKIP — «не применимо», не регресс |
 
 ## Ограничения
 

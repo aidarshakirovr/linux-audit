@@ -129,7 +129,11 @@ class Host:
         else:
             full = os.path.normpath(raw)
         root = os.path.normpath(self.root)
-        if full != root and not full.startswith(root + os.sep):
+        # Корень "/" после склейки даёт префикс "//", его проверять нельзя.
+        if root == os.sep:
+            if not os.path.isabs(full):
+                raise PathEscapeError(f"путь вне корня аудита: {unix_path}")
+        elif full != root and not (full.startswith(root + os.sep)):
             raise PathEscapeError(f"путь вне корня аудита: {unix_path}")
         return full
 

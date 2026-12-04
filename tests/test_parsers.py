@@ -65,3 +65,17 @@ def test_collect_listeners_from_ss(tmp_path):
     )
     items = collect_listeners(Host(root=str(tmp_path)))
     assert any(i["port"] == 23 and i["process"] == "telnetd" for i in items)
+
+
+def test_abspath_live_root():
+    """Корень / не должен отсекать системные пути вроде /.linux-audit и /etc/passwd."""
+    host = Host(root="/")
+    assert host.abspath("/etc/passwd") == "/etc/passwd"
+    assert host.abspath("/.linux-audit") == "/.linux-audit"
+    assert host.exists("/etc/passwd")
+    # выход за корень в виртуальном дереве по-прежнему запрещён
+    import pytest
+    from linux_audit.host import PathEscapeError
+    virt = Host(root="/tmp")
+    with pytest.raises(PathEscapeError):
+        virt.abspath("/../../etc/passwd")
