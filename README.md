@@ -1,5 +1,7 @@
 # linux-audit
 
+[![CI](https://github.com/aidarshakirovr/linux-audit/actions/workflows/ci.yml/badge.svg)](https://github.com/aidarshakirovr/linux-audit/actions/workflows/ci.yml)
+
 Скрипт аудита безопасности Linux-сервера: проверяет SSH, sudo, PAM, пользователей,
 открытые порты, права на файлы, монтирование `/tmp` и `/dev/shm`, модули ядра,
 sysctl, файрвол, обновления, журналы, auditd, cron, баннеры, AppArmor, core dump,
