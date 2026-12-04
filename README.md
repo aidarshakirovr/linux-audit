@@ -37,13 +37,13 @@ is changed on the host.
 
 ## Что проверяет
 
-Всего **136 проверок** в 20 категориях.
+Всего **138 проверок** в 20 категориях.
 
 - **SSH** — 22 проверок
 - **sudo и повышение привилегий** — 7 проверок
 - **Учётные записи и login.defs** — 12 проверок
 - **PAM (pwquality, faillock, история паролей)** — 10 проверок
-- **Права на системные файлы, world-writable, SUID** — 10 проверок
+- **Права на системные файлы, world-writable, SUID** — 12 проверок
 - **/tmp и /dev/shm** — 8 проверок
 - **Небезопасные модули ядра** — 12 проверок
 - **Параметры ядра (sysctl)** — 14 проверок
@@ -152,6 +152,8 @@ python3 -m linux_audit list
 | FILE-08 | 7.1.11 | high | Нет посторонних world-writable файлов | T1222.002, T1574 |
 | FILE-09 | 7.1.13 | medium | SUID/SGID в подозрительных путях | T1548.001 |
 | FILE-10 | 7.1.9 | low | Права на /etc/shells | T1222.002 |
+| FILE-11 | 7.1.4 | medium | Права на /etc/group- | T1222.002 |
+| FILE-12 | 7.1.6 | critical | Права на /etc/shadow- | T1003.008, T1222.002 |
 
 ### /tmp и /dev/shm (8)
 
@@ -340,8 +342,8 @@ docker run --rm linux-audit:hardened
 
 ```
 Linux Audit  v1.0.0
-хост: hardened.example   время: 2026-12-04 22:56:46 MSK   корень: .../hardened
-оценка 100/100 (хорошо)   PASS 132  FAIL 0  WARN 1  SKIP 3  всего 136
+хост: hardened.example   время: 2026-12-05 00:17:48 MSK   корень: .../hardened
+оценка 100/100 (хорошо)   PASS 134  FAIL 0  WARN 1  SKIP 3  всего 138
 ```
 
 WARN на hardened — SSH слушает на 0.0.0.0:22 (это допустимо, но стоит помнить).

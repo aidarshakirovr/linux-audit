@@ -2,7 +2,7 @@
 # Скрипт ИСПРАВЛЕНИЙ, сгенерированный linux-audit.
 # Он ничего не применяет сам по себе: откройте, проверьте каждую команду
 # и выполняйте только то, что подходит этому хосту.
-# Дата отчёта: 2026-12-04 23:12:26 MSK
+# Дата отчёта: 2026-12-05 00:17:48 MSK
 # Хост: vulnerable.example
 # Оценка: 8/100
 set -euo pipefail
@@ -327,7 +327,7 @@ echo
 # --- FILE-08 [FAIL/high] Нет посторонних world-writable файлов
 # CIS 7.1.11: Ensure world writable files and directories are secured
 # MITRE ATT&CK: T1222.002, T1574
-# Найдено: /tmp/backdoor.sh 0777 (файл); /home/ubuntu/world.txt 0666 (файл); /etc/crontab 0666 (файл)
+# Найдено: /tmp/backdoor.sh 0777 (файл); /home/ubuntu/world.txt 0666 (файл); /etc/group- 0666 (файл); /etc/crontab 0666 (файл)
 # Уберите право на запись для other (chmod o-w) или поставьте sticky bit на каталог (chmod +t).
 
 # --- FILE-09 [FAIL/medium] SUID/SGID в подозрительных путях
@@ -335,6 +335,18 @@ echo
 # MITRE ATT&CK: T1548.001
 # Найдено: /tmp/suid-evil SUID 4755
 # Проверьте и уберите лишние SUID/SGID биты (chmod u-s,g-s).
+
+# --- FILE-11 [FAIL/medium] Права на /etc/group-
+# CIS 7.1.4: Ensure permissions on /etc/group- are configured
+# MITRE ATT&CK: T1222.002
+# Найдено: /etc/group- режим 0666 root:root
+# chown root:root /etc/group-; chmod 0644 /etc/group-
+
+# --- FILE-12 [FAIL/critical] Права на /etc/shadow-
+# CIS 7.1.6: Ensure permissions on /etc/shadow- are configured
+# MITRE ATT&CK: T1003.008, T1222.002
+# Найдено: /etc/shadow- режим 0644 root:shadow
+# chown root:root/shadow /etc/shadow-; chmod 0640 /etc/shadow-
 
 # --- MNT-01 [FAIL/medium] /tmp на отдельном разделе
 # CIS 1.1.2.1.1: Ensure /tmp is a separate partition

@@ -136,3 +136,22 @@ def file_10(host: Host):
     if not host.exists("/etc/shells"):
         return Skip("/etc/shells не найден")
     return file_perm_result(host, "/etc/shells", 0o644, ("root",), ("root",))
+
+
+@check(id="FILE-11", title="Права на /etc/group-", category="files", cis="7.1.4",
+       cis_title="Ensure permissions on /etc/group- are configured", severity="medium",
+       mitre=["T1222.002"], mitre_names=["Linux and Mac File Permissions"])
+def file_11(host: Host):
+    if not host.exists("/etc/group-"):
+        return Pass("/etc/group- отсутствует")
+    return file_perm_result(host, "/etc/group-", 0o644, ("root",), ("root",))
+
+
+@check(id="FILE-12", title="Права на /etc/shadow-", category="files", cis="7.1.6",
+       cis_title="Ensure permissions on /etc/shadow- are configured", severity="critical",
+       mitre=["T1003.008", "T1222.002"], mitre_names=["/etc/passwd and /etc/shadow", "Linux and Mac File Permissions"])
+def file_12(host: Host):
+    if not host.exists("/etc/shadow-"):
+        return Pass("/etc/shadow- отсутствует")
+    return file_perm_result(host, "/etc/shadow-", 0o640, ("root",), ("root", "shadow"))
+

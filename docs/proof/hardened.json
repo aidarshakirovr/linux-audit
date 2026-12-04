@@ -2,19 +2,19 @@
   "tool": "linux-audit",
   "version": "1.0.0",
   "hostname": "hardened.example",
-  "generated_at": "2026-12-04 23:12:26 MSK",
+  "generated_at": "2026-12-05 00:17:48 MSK",
   "root": "/workspace/linux-audit/tests/fixtures/hardened",
   "score": 100,
   "counts": {
-    "PASS": 132,
+    "PASS": 134,
     "FAIL": 0,
     "WARN": 1,
     "SKIP": 3,
-    "total": 136
+    "total": 138
   },
   "weights": {
-    "earned": 480,
-    "total": 482
+    "earned": 494,
+    "total": 495
   },
   "privileged": true,
   "notes": [
@@ -1173,6 +1173,44 @@
         "T1222.002"
       ],
       "mitre_names": [
+        "Linux and Mac File Permissions"
+      ],
+      "rationale": ""
+    },
+    {
+      "id": "FILE-11",
+      "title": "Права на /etc/group-",
+      "category": "files",
+      "cis": "7.1.4",
+      "cis_title": "Ensure permissions on /etc/group- are configured",
+      "severity": "medium",
+      "status": "PASS",
+      "found": "/etc/group- режим 0644 root:root",
+      "remediation": "",
+      "mitre": [
+        "T1222.002"
+      ],
+      "mitre_names": [
+        "Linux and Mac File Permissions"
+      ],
+      "rationale": ""
+    },
+    {
+      "id": "FILE-12",
+      "title": "Права на /etc/shadow-",
+      "category": "files",
+      "cis": "7.1.6",
+      "cis_title": "Ensure permissions on /etc/shadow- are configured",
+      "severity": "critical",
+      "status": "PASS",
+      "found": "/etc/shadow- режим 0640 root:shadow",
+      "remediation": "",
+      "mitre": [
+        "T1003.008",
+        "T1222.002"
+      ],
+      "mitre_names": [
+        "/etc/passwd and /etc/shadow",
         "Linux and Mac File Permissions"
       ],
       "rationale": ""

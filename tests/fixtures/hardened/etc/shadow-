@@ -1,0 +1,4 @@
+root:$6$rounds=5000$abcd$hashed:19000:1:365:7:45::
+daemon:*:19000:0:99999:7:::
+ubuntu:$6$rounds=5000$efgh$hashed:19000:1:365:7:45::
+nobody:*:19000:0:99999:7:::

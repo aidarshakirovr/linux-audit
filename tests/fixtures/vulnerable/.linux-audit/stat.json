@@ -124,5 +124,17 @@
     "group": "syslog",
     "uid": 0,
     "gid": 0
+  },
+  "/etc/group-": {
+    "owner": "root",
+    "group": "root",
+    "uid": 0,
+    "gid": 0
+  },
+  "/etc/shadow-": {
+    "owner": "root",
+    "group": "shadow",
+    "uid": 0,
+    "gid": 42
   }
 }

@@ -1,0 +1,6 @@
+root:x:0:
+daemon:x:1:
+shadow:x:42:ubuntu,alice
+sudo:x:27:ubuntu
+ubuntu:x:1000:
+docker:x:998:alice,bob,ubuntu

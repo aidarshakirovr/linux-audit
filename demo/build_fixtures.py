@@ -152,6 +152,8 @@ def build_common(base: Path, hardened: bool) -> dict:
         + ("" if hardened else "docker:x:998:alice,bob,ubuntu\n")
     )
     write(base / "etc/group", group, 0o644)
+    write(base / "etc/group-", group, 0o644 if hardened else 0o666)
+    write(base / "etc/shadow-", shadow, 0o640 if hardened else 0o644)
 
     write(base / "etc/shells", "/bin/sh\n/bin/bash\n/usr/sbin/nologin\n", 0o644)
 
@@ -499,6 +501,8 @@ ubuntu ALL=(ALL) NOPASSWD: ALL
         "/etc/shadow": {"owner": "root", "group": "shadow", "uid": 0, "gid": 42},
         "/etc/gshadow": {"owner": "root", "group": "shadow", "uid": 0, "gid": 42},
         "/etc/group": {"owner": "root", "group": "root", "uid": 0, "gid": 0},
+        "/etc/group-": {"owner": "root", "group": "root", "uid": 0, "gid": 0},
+        "/etc/shadow-": {"owner": "root", "group": "shadow", "uid": 0, "gid": 42},
         "/etc/shells": {"owner": "root", "group": "root", "uid": 0, "gid": 0},
         "/etc/ssh/sshd_config": {"owner": "root", "group": "root", "uid": 0, "gid": 0},
         "/etc/ssh/ssh_host_ed25519_key": {"owner": "root", "group": "root", "uid": 0, "gid": 0},

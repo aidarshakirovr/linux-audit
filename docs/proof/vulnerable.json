@@ -2,19 +2,19 @@
   "tool": "linux-audit",
   "version": "1.0.0",
   "hostname": "vulnerable.example",
-  "generated_at": "2026-12-04 23:12:26 MSK",
+  "generated_at": "2026-12-05 00:17:48 MSK",
   "root": "/workspace/linux-audit/tests/fixtures/vulnerable",
   "score": 8,
   "counts": {
     "PASS": 9,
-    "FAIL": 124,
+    "FAIL": 126,
     "WARN": 3,
     "SKIP": 0,
-    "total": 136
+    "total": 138
   },
   "weights": {
     "earned": 41,
-    "total": 504
+    "total": 517
   },
   "privileged": true,
   "notes": [
@@ -1129,7 +1129,7 @@
       "cis_title": "Ensure world writable files and directories are secured",
       "severity": "high",
       "status": "FAIL",
-      "found": "/tmp/backdoor.sh 0777 (файл); /home/ubuntu/world.txt 0666 (файл); /etc/crontab 0666 (файл)",
+      "found": "/tmp/backdoor.sh 0777 (файл); /home/ubuntu/world.txt 0666 (файл); /etc/group- 0666 (файл); /etc/crontab 0666 (файл)",
       "remediation": "Уберите право на запись для other (chmod o-w) или поставьте sticky bit на каталог (chmod +t).",
       "mitre": [
         "T1222.002",
@@ -1173,6 +1173,44 @@
         "T1222.002"
       ],
       "mitre_names": [
+        "Linux and Mac File Permissions"
+      ],
+      "rationale": ""
+    },
+    {
+      "id": "FILE-11",
+      "title": "Права на /etc/group-",
+      "category": "files",
+      "cis": "7.1.4",
+      "cis_title": "Ensure permissions on /etc/group- are configured",
+      "severity": "medium",
+      "status": "FAIL",
+      "found": "/etc/group- режим 0666 root:root",
+      "remediation": "chown root:root /etc/group-; chmod 0644 /etc/group-",
+      "mitre": [
+        "T1222.002"
+      ],
+      "mitre_names": [
+        "Linux and Mac File Permissions"
+      ],
+      "rationale": ""
+    },
+    {
+      "id": "FILE-12",
+      "title": "Права на /etc/shadow-",
+      "category": "files",
+      "cis": "7.1.6",
+      "cis_title": "Ensure permissions on /etc/shadow- are configured",
+      "severity": "critical",
+      "status": "FAIL",
+      "found": "/etc/shadow- режим 0644 root:shadow",
+      "remediation": "chown root:root/shadow /etc/shadow-; chmod 0640 /etc/shadow-",
+      "mitre": [
+        "T1003.008",
+        "T1222.002"
+      ],
+      "mitre_names": [
+        "/etc/passwd and /etc/shadow",
         "Linux and Mac File Permissions"
       ],
       "rationale": ""
