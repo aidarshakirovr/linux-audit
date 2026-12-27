@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import json
 import sys
 from pathlib import Path
 
@@ -9,20 +8,30 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from demo.build_fixtures import build_common
 from linux_audit.engine import run_scan
 from linux_audit.host import Host
 
-FIXTURES = Path(__file__).resolve().parent / "fixtures"
+
+@pytest.fixture(scope="session")
+def fixture_root(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    # Git не сохраняет все биты прав доступа, которые проверяет аудит.
+    root = tmp_path_factory.mktemp("hosts")
+    for name, hardened in (("hardened", True), ("vulnerable", False)):
+        base = root / name
+        base.mkdir()
+        build_common(base, hardened=hardened)
+    return root
 
 
 @pytest.fixture(scope="session")
-def hardened_host() -> Host:
-    return Host(root=str(FIXTURES / "hardened"))
+def hardened_host(fixture_root: Path) -> Host:
+    return Host(root=str(fixture_root / "hardened"))
 
 
 @pytest.fixture(scope="session")
-def vulnerable_host() -> Host:
-    return Host(root=str(FIXTURES / "vulnerable"))
+def vulnerable_host(fixture_root: Path) -> Host:
+    return Host(root=str(fixture_root / "vulnerable"))
 
 
 @pytest.fixture(scope="session")

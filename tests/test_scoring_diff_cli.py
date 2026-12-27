@@ -83,8 +83,8 @@ def test_fix_script_and_html(tmp_path, vulnerable_report):
     assert "http://" not in html.split("DATA =", 1)[0]  # no CDN in head
 
 
-def test_cli_list_and_scan(tmp_path, capsys):
-    fixtures = Path(__file__).resolve().parent / "fixtures" / "hardened"
+def test_cli_list_and_scan(tmp_path, capsys, fixture_root: Path):
+    fixtures = fixture_root / "hardened"
     assert main(["list"]) == 0
     out = capsys.readouterr().out
     assert "SSH-18" in out
