@@ -329,6 +329,20 @@ python3 -m linux_audit diff old.json new.json --html diff.html
 make demo
 ```
 
+Запуск из каталога репозитория работает без установки: `python3 -m linux_audit ...`
+или `./linux-audit ...`. При желании проект можно поставить как Python-пакет
+(версия задаётся в `linux_audit/__init__.py`, сейчас `1.0.0`):
+
+```bash
+pip install .
+# или из релизного тега
+pip install https://github.com/aidarshakirovr/linux-audit/archive/refs/tags/v1.0.0.tar.gz
+linux-audit --version
+```
+
+После установки доступны и команда `linux-audit`, и `python3 -m linux_audit`.
+Пакет использует только стандартную библиотеку Python.
+
 `make demo` собирает отчёты в `docs/proof/`. На фикстурах этого репозитория
 оценка **hardened = 100/100**, **vulnerable = 8/100**.
 

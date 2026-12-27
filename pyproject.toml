@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "linux-audit"
+dynamic = ["version"]
+description = "Аудит безопасности Linux-сервера по CIS Ubuntu 22.04/24.04 (только стандартная библиотека)"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Aidar Shakirov" }]
+requires-python = ">=3.10"
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/aidarshakirovr/linux-audit"
+"Infrastructure Security Platform" = "https://github.com/aidarshakirovr/infrastructure-security-platform"
+
+[project.scripts]
+linux-audit = "linux_audit.cli:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "linux_audit.__version__" }
+
+[tool.setuptools.packages.find]
+include = ["linux_audit*"]

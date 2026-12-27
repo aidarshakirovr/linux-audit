@@ -14,7 +14,7 @@ help:
 
 venv:
 	$(PYTHON) -m venv .venv
-	.venv/bin/pip install -q pytest
+	.venv/bin/pip install -q pytest .
 
 test:
 	@if [ ! -x .venv/bin/pytest ]; then $(MAKE) venv; fi
