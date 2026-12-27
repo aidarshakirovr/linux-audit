@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/aidarshakirovr/linux-audit/actions/workflows/ci.yml/badge.svg)](https://github.com/aidarshakirovr/linux-audit/actions/workflows/ci.yml)
 
+> На базе этого движка построена [Infrastructure Security Platform](https://github.com/aidarshakirovr/infrastructure-security-platform): централизованный сбор проверок, история, контроль изменений, исключения из политик ИБ и веб-панель.
+
 Скрипт аудита безопасности Linux-сервера: проверяет SSH, sudo, PAM, пользователей,
 открытые порты, права на файлы, монтирование `/tmp` и `/dev/shm`, модули ядра,
 sysctl, файрвол, обновления, журналы, auditd, cron, баннеры, AppArmor, core dump,
