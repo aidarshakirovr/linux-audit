@@ -1,6 +1,6 @@
 # linux-audit
 
-[![CI](https://github.com/aidarshakirovr/linux-audit/actions/workflows/ci.yml/badge.svg)](https://github.com/aidarshakirovr/linux-audit/actions/workflows/ci.yml)
+[![CI](https://github.com/aidarshakirovr/linux-audit/actions/workflows/ci.yml/badge.svg)](https://github.com/aidarshakirovr/linux-audit/actions/workflows/ci.yml) ![Version](https://img.shields.io/badge/version-1.0.0-blue) [![Changelog](https://img.shields.io/badge/changelog-CHANGELOG.md-informational)](CHANGELOG.md)
 
 > На базе этого движка построена [Infrastructure Security Platform](https://github.com/aidarshakirovr/infrastructure-security-platform): централизованный сбор проверок, история, контроль изменений, исключения из политик ИБ и веб-панель.
 
