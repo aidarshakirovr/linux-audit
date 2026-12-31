@@ -129,7 +129,8 @@ def cmd_list(args: argparse.Namespace) -> int:
         specs = [s for s in specs if s.category == args.category]
     for spec in specs:
         mitre = ",".join(spec.mitre)
-        print(f"{spec.id:<8} {spec.severity:<8} CIS {spec.cis:<16} {spec.category:<10} {spec.title}  [{mitre}]")
+        reference = spec.cis.removeprefix("CIS ")
+        print(f"{spec.id:<8} {spec.severity:<8} CIS {reference:<16} {spec.category:<10} {spec.title}  [{mitre}]")
     print(f"всего: {len(specs)}")
     return 0
 

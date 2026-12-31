@@ -143,7 +143,7 @@ def sys_13(host: Host):
     return Fail(f"kernel.yama.ptrace_scope={val}", "Задайте kernel.yama.ptrace_scope=1 (или выше).")
 
 
-@check(id="SYS-14", title="Дампам ядра SUID-процессов запрещены", category="sysctl", cis="1.5.3",
+@check(id="SYS-14", title="Дампы памяти SUID-процессов запрещены", category="sysctl", cis="1.5.3",
        cis_title="Ensure core dumps are restricted", severity="medium",
        mitre=["T1003"], mitre_names=["OS Credential Dumping"])
 def sys_14(host: Host):

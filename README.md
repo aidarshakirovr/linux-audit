@@ -7,9 +7,9 @@
 Скрипт аудита безопасности Linux-сервера: проверяет SSH, sudo, PAM, пользователей,
 открытые порты, права на файлы, монтирование `/tmp` и `/dev/shm`, модули ядра,
 sysctl, файрвол, обновления, журналы, auditd, cron, баннеры, AppArmor, core dump,
-NTP и сокет Docker. Каждая проверка ссылается на пункт
+NTP и сокет Docker. Основной ориентир для сопоставления проверок —
 [CIS Ubuntu Linux 22.04 LTS Benchmark v2.0.0](https://www.cisecurity.org/benchmark/ubuntu_linux)
-(нумерация близка в 24.04 LTS v1.0.0) и на технику MITRE ATT&CK.
+(нумерация близка в 24.04 LTS v1.0.0). Дополнительные проверки отмечены отдельно. В таблице также указаны техники MITRE ATT&CK.
 
 Только стандартная библиотека Python 3, без зависимостей. Режим только чтения:
 в системе ничего не меняется. Без root часть проверок получает статус SKIP.
@@ -17,8 +17,8 @@ NTP и сокет Docker. Каждая проверка ссылается на 
 **English.** A read-only Linux security audit written in Python 3 stdlib. It walks
 SSH, sudo, PAM, accounts, ports, file permissions, mounts, kernel modules, sysctl,
 firewall, patches, logging, auditd, cron, banners, AppArmor/SELinux, core dumps,
-NTP and the Docker socket. Each check cites a CIS Ubuntu 22.04/24.04 control and a
-MITRE ATT&CK technique, then prints a coloured summary and can write offline HTML,
+NTP and the Docker socket. Checks include CIS Ubuntu references, selected additional checks and MITRE ATT&CK
+mappings. The tool prints a coloured summary and can write offline HTML,
 JSON, a manual fix-script and a report diff. Exit codes are CI-friendly. Nothing
 is changed on the host.
 
@@ -40,6 +40,8 @@ is changed on the host.
 ## Что проверяет
 
 Всего **138 проверок** в 20 категориях.
+
+Число проверок и число уникальных пунктов CIS различаются. SYS-14, CORE-01 и CORE-02 описывают разные настройки для пункта 1.5.3. PKG-06 относится к пакетам FTP (2.1.6), PKG-08 — TFTP (2.1.16). PORT-02 отдельно оценивает сетевые службы. Эти сигналы помогают при ручной проверке 2.1.22, но сами по себе не подтверждают согласование списка служб.
 
 - **SSH** — 22 проверки
 - **sudo и повышение привилегий** — 7 проверок
@@ -140,7 +142,7 @@ python3 -m linux_audit list
 | PAM-09 | 5.3.3.4.1 | critical | В pam_unix нет nullok | T1078 |
 | PAM-10 | 5.3.3.4.3 | high | pam_unix использует sha512 или yescrypt | T1110.002, T1003.008 |
 
-### Права на системные файлы, world-writable, SUID (10)
+### Права на системные файлы, world-writable, SUID (12)
 
 | ID | CIS | Серьёзность | Проверка | ATT&CK |
 |---|---|---|---|---|
@@ -204,7 +206,7 @@ python3 -m linux_audit list
 | SYS-11 | 3.3.11 | medium | IPv6 router advertisements не принимаются | T1557 |
 | SYS-12 | 1.5.1 | high | ASLR включён (randomize_va_space=2) | T1055 |
 | SYS-13 | 1.5.2 | medium | ptrace_scope ограничен | T1055, T1622 |
-| SYS-14 | 1.5.3 | medium | Дампам ядра SUID-процессов запрещены | T1003 |
+| SYS-14 | 1.5.3 | medium | Дампы памяти SUID-процессов запрещены | T1003 |
 
 ### Файрвол (2)
 
@@ -230,7 +232,7 @@ python3 -m linux_audit list
 | PKG-03 | 2.2.3 | low | Клиент talk не установлен | T1021 |
 | PKG-04 | 2.2.1 | medium | Клиент NIS не установлен | T1557 |
 | PKG-05 | 2.2.6 | medium | Клиент ftp не установлен | T1021 |
-| PKG-06 | 2.1.6 | high | FTP/TFTP-сервер не установлен | T1021 |
+| PKG-06 | 2.1.6 | high | FTP-сервер не установлен | T1021 |
 | PKG-07 | 2.1.19 | medium | xinetd не установлен | T1543.002 |
 | PKG-08 | 2.1.16 | high | TFTP-сервер не установлен | T1021 |
 | PKG-09 | 1.5.5 | low | Automatic Error Reporting (Apport) выключен | T1562.001 |
@@ -375,6 +377,8 @@ ASLR и десятки других замечаний. Готовые отчё�
 - черновики исправлений: `docs/proof/*-fix.sh`
 
 ## Живой прогон
+
+Архивный отчёт содержит 136 проверок. В текущем каталоге их 138. В старом отчёте отсутствуют FILE-11 и FILE-12. Оценка относится только к составу проверок на момент запуска.
 
 4 декабря 2026, 23:12 (МСК), сканер прогнали вживую на учебной Linux-машине:
 только чтение, с sudo без пароля. Оценка **48/100** (44 PASS, 57 FAIL, 5 WARN, 30 SKIP).

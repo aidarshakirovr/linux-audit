@@ -8,7 +8,7 @@ _PACKAGES = [
     ("PKG-03", "2.2.3", ("talk",), "Клиент talk не установлен", "low", "T1021", "Remote Services"),
     ("PKG-04", "2.2.1", ("nis", "yp-tools", "ypbind"), "Клиент NIS не установлен", "medium", "T1557", "Adversary-in-the-Middle"),
     ("PKG-05", "2.2.6", ("ftp",), "Клиент ftp не установлен", "medium", "T1021", "Remote Services"),
-    ("PKG-06", "2.1.6", ("vsftpd", "proftpd-basic", "tftpd-hpa"), "FTP/TFTP-сервер не установлен", "high", "T1021", "Remote Services"),
+    ("PKG-06", "2.1.6", ("vsftpd", "proftpd-basic"), "FTP-сервер не установлен", "high", "T1021", "Remote Services"),
     ("PKG-07", "2.1.19", ("xinetd",), "xinetd не установлен", "medium", "T1543.002", "Create or Modify System Process: systemd"),
     ("PKG-08", "2.1.16", ("tftpd", "tftpd-hpa"), "TFTP-сервер не установлен", "high", "T1021", "Remote Services"),
 ]
